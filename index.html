@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<!-- saved from url=(0058)file:///C:/Users/64121/Downloads/analise_counseling_2.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wellness Journey — Counseling</title>
+  <script src="./index_files/chart.umd.min.js.download"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #F4F4F4; color: #333; font-size: 15px; line-height: 22px; }
+
+    .header { background: #1A2B5F; color: #fff; padding: 32px 48px 24px; }
+    .header .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; opacity: 0.6; margin-bottom: 6px; }
+    .header h1 { font-size: 28px; font-weight: 700; line-height: 36px; margin-bottom: 4px; }
+    .header .sub { font-size: 13px; opacity: 0.7; margin-bottom: 20px; }
+
+    /* FILTER BAR */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 6px 16px;
+      border-radius: 20px;
+      border: 1.5px solid rgba(255,255,255,0.35);
+      background: rgba(255,255,255,0.1);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      letter-spacing: 0.5px;
+    }
+    .filter-btn:hover { background: rgba(255,255,255,0.2); }
+    .filter-btn.active { background: #fff; color: #1A2B5F; border-color: #fff; }
+
+    .page { max-width: 1100px; margin: 0 auto; padding: 28px 24px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(5, 1fr); background: #fff; border: 1px solid #E0E0E0; border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); margin-bottom: 24px; overflow: hidden; }
+    .kpi { padding: 18px 16px; border-right: 1px solid #E0E0E0; }
+    .kpi:last-child { border-right: none; }
+    .kpi-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #888; margin-bottom: 6px; }
+    .kpi-value { font-size: 32px; font-weight: 700; color: #1A2B5F; line-height: 1; transition: all 0.2s; }
+    .kpi-value.accent { color: #CC0000; }
+    .kpi-sub { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+    .card { background: #fff; border: 1px solid #E0E0E0; border-radius: 4px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); padding: 20px; }
+    .card-label { font-size: 10px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; color: #1A2B5F; margin-bottom: 4px; }
+    .card-title { font-size: 14px; font-weight: 700; color: #111; margin-bottom: 2px; }
+    .card-desc { font-size: 11px; color: #999; margin-bottom: 16px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    thead th { background: #F0F2F8; color: #1A2B5F; font-weight: 700; font-size: 10px; letter-spacing: 0.8px; text-transform: uppercase; padding: 8px 10px; text-align: center; border-bottom: 1px solid #D8DCE8; }
+    thead th:first-child { text-align: left; }
+    tbody td { padding: 8px 10px; text-align: center; border-bottom: 1px solid #F0F0F0; color: #333; }
+    tbody td:first-child { text-align: left; font-weight: 700; color: #1A2B5F; }
+    .tr-total td { border-bottom: none; font-weight: 700; background: #F7F8FC; }
+    .tr-hidden { display: none; }
+
+    .pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 10px; }
+    .pill-red  { background: #FAE0E0; color: #CC0000; }
+    .pill-green { background: #DFF5EC; color: #0A7A55; }
+
+    .insight { border-left: 4px solid #1A2B5F; background: #F0F2F8; padding: 12px 14px; border-radius: 0 4px 4px 0; margin-bottom: 10px; }
+    .insight:last-child { margin-bottom: 0; }
+    .insight h4 { font-size: 12px; font-weight: 700; color: #1A2B5F; margin-bottom: 4px; }
+    .insight p { font-size: 11px; color: #444; line-height: 17px; }
+    .insight.warn { border-left-color: #CC0000; background: #FDF0F0; }
+    .insight.warn h4 { color: #CC0000; }
+    .insight.ok { border-left-color: #0A7A55; background: #EBF7F2; }
+    .insight.ok h4 { color: #0A7A55; }
+
+    /* STACKED BAR */
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-month { width: 36px; font-size: 11px; font-weight: 700; color: #555; flex-shrink: 0; }
+    .bar-track { flex: 1; height: 22px; background: #ECECEC; border-radius: 2px; overflow: hidden; display: flex; transition: all 0.3s; }
+    .bar-seg { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: #fff; transition: width 0.3s; }
+    .bar-total { width: 28px; font-size: 11px; font-weight: 700; color: #333; text-align: right; flex-shrink: 0; }
+    .bar-row.dimmed { opacity: 0.2; }
+
+    .legend-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; }
+    .legend-dot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+
+    /* MONTH DETAIL CARD */
+    .month-detail { display: none; }
+    .month-detail.visible { display: block; }
+    .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+    .detail-tile { background: #F7F8FC; border-radius: 4px; padding: 14px 16px; border: 1px solid #E8EAF2; }
+    .detail-tile-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; margin-bottom: 4px; }
+    .detail-tile-value { font-size: 26px; font-weight: 700; color: #1A2B5F; }
+    .detail-tile-value.red { color: #CC0000; }
+    .detail-tile-sub { font-size: 11px; color: #aaa; margin-top: 2px; }
+
+    .chips-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .chip { font-size: 11px; font-weight: 700; padding: 4px 12px; border-radius: 12px; }
+    .chip-new { background: #1A2B5F; color: #fff; }
+    .chip-ret { background: #D5DCF0; color: #1A2B5F; }
+
+    /* DONUT wrap */
+    .donut-wrap { position: relative; height: 180px; }
+
+    footer { text-align: center; font-size: 11px; color: #aaa; padding: 28px 16px; border-top: 1px solid #E0E0E0; margin-top: 28px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 700px) {
+      .header { padding: 20px 16px 18px; }
+      .header h1 { font-size: 20px; line-height: 28px; }
+      .filter-btn { padding: 5px 11px; font-size: 11px; }
+
+      .page { padding: 16px 12px; }
+
+      .kpi-row { grid-template-columns: 1fr 1fr; }
+      .kpi { border-right: none; border-bottom: 1px solid #E0E0E0; padding: 14px 12px; }
+      .kpi:nth-child(odd) { border-right: 1px solid #E0E0E0; }
+      .kpi:last-child { border-bottom: none; }
+      .kpi-value { font-size: 26px; }
+
+      .grid-2 { grid-template-columns: 1fr; }
+
+      .detail-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+
+      table { font-size: 11px; display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      thead th { padding: 6px 8px; font-size: 9px; }
+      tbody td { padding: 6px 8px; }
+
+      #insights-container { grid-template-columns: 1fr !important; }
+
+      .donut-wrap { height: 160px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Controle de Atendimentos — Counseling</h1>
+  <p class="sub">Fevereiro – Julho 2026 · Análise de público, perfil e padrão de retorno</p>
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter(&#39;all&#39;)">Todos os meses</button>
+    <button class="filter-btn" onclick="setFilter(0)">Fevereiro</button>
+    <button class="filter-btn" onclick="setFilter(1)">Março</button>
+    <button class="filter-btn" onclick="setFilter(2)">Abril</button>
+    <button class="filter-btn" onclick="setFilter(3)">Maio</button>
+    <button class="filter-btn" onclick="setFilter(4)">Junho</button>
+    <button class="filter-btn" onclick="setFilter(5)">Julho</button>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- KPIs -->
+  <div class="kpi-row">
+    <div class="kpi">
+      <div class="kpi-label">Atendimentos Realizados</div>
+      <div class="kpi-value" id="kpi-realiz">33</div>
+      <div class="kpi-sub" id="kpi-realiz-sub">de 42 slots disponibilizados</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Taxa de Ocupação</div>
+      <div class="kpi-value" id="kpi-ocup">90%</div>
+      <div class="kpi-sub">Agendados / disponíveis</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">No-shows</div>
+      <div class="kpi-value accent" id="kpi-noshow">3</div>
+      <div class="kpi-sub" id="kpi-noshow-sub">3 ausências não justificadas</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Consultoria</div>
+      <div class="kpi-value" id="kpi-cons">14</div>
+      <div class="kpi-sub" id="kpi-cons-sub">42% dos atendimentos</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Func. Professionals</div>
+      <div class="kpi-value" id="kpi-fp">19</div>
+      <div class="kpi-sub" id="kpi-fp-sub">58% dos atendimentos</div>
+    </div>
+  </div>
+
+  <!-- Month detail card (visible when single month selected) -->
+  <div class="card month-detail" id="month-detail-card" style="margin-bottom:20px;">
+    <div class="card-label" id="detail-label">Detalhe — Julho</div>
+    <div class="card-title" id="detail-title">Julho 2026</div>
+    <div class="card-desc" id="detail-note">Sessão impactada: psicóloga com conjuntivite fez o formato migrar de presencial para online. 2 pessoas remarcaram, 1 no-show. Ainda assim, retornos superam novos pela 1ª vez (60%).</div>
+    <div class="detail-grid">
+      <div class="detail-tile">
+        <div class="detail-tile-label">Slots Disponíveis</div>
+        <div class="detail-tile-value" id="d-disp">5</div>
+      </div>
+      <div class="detail-tile">
+        <div class="detail-tile-label">Agendados</div>
+        <div class="detail-tile-value" id="d-agend">5</div>
+      </div>
+      <div class="detail-tile">
+        <div class="detail-tile-label">Realizados</div>
+        <div class="detail-tile-value" id="d-realiz">2</div>
+      </div>
+      <div class="detail-tile">
+        <div class="detail-tile-label">No-shows</div>
+        <div class="detail-tile-value red" id="d-noshow">1</div>
+      </div>
+      <div class="detail-tile">
+        <div class="detail-tile-label">Consultoria</div>
+        <div class="detail-tile-value" id="d-cons">1</div>
+      </div>
+      <div class="detail-tile">
+        <div class="detail-tile-label">Func. Professional</div>
+        <div class="detail-tile-value" id="d-fp">1</div>
+      </div>
+    </div>
+    <div style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#888;margin-bottom:8px;">Perfil de atendimento</div>
+    <div class="chips-row" id="d-chips"><span class="chip chip-new">2 Novos</span><span class="chip chip-ret">3 Retornos</span></div>
+  </div>
+
+  <!-- Row 1: Perfil por mês + Donut -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-label">Perfil do Público</div>
+      <div class="card-title">Consultoria vs. Functional Professional por mês</div>
+      <div class="card-desc">Mês selecionado destacado — demais em cinza</div>
+
+      <div style="margin-top:8px;" id="bars-container">
+        <div class="bar-row" data-month="0">
+          <div class="bar-month">Fev</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:50%;background:#1A2B5F;">4</div>
+            <div class="bar-seg" style="width:50%;background:#8FA3D4;">4</div>
+          </div>
+          <div class="bar-total">8</div>
+        </div>
+        <div class="bar-row" data-month="1">
+          <div class="bar-month">Mar</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:37.5%;background:#1A2B5F;">3</div>
+            <div class="bar-seg" style="width:62.5%;background:#8FA3D4;">5</div>
+          </div>
+          <div class="bar-total">8</div>
+        </div>
+        <div class="bar-row" data-month="2">
+          <div class="bar-month">Abr</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:66%;background:#1A2B5F;">2</div>
+            <div class="bar-seg" style="width:34%;background:#8FA3D4;">1</div>
+          </div>
+          <div class="bar-total">3</div>
+        </div>
+        <div class="bar-row" data-month="3">
+          <div class="bar-month">Mai</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:28.5%;background:#1A2B5F;">2</div>
+            <div class="bar-seg" style="width:71.5%;background:#8FA3D4;">5</div>
+          </div>
+          <div class="bar-total">7</div>
+        </div>
+        <div class="bar-row" data-month="4">
+          <div class="bar-month">Jun</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:40%;background:#1A2B5F;">2</div>
+            <div class="bar-seg" style="width:60%;background:#8FA3D4;">3</div>
+          </div>
+          <div class="bar-total">5</div>
+        </div>
+        <div class="bar-row" data-month="5">
+          <div class="bar-month">Jul</div>
+          <div class="bar-track">
+            <div class="bar-seg" style="width:50%;background:#1A2B5F;">1</div>
+            <div class="bar-seg" style="width:50%;background:#8FA3D4;">1</div>
+          </div>
+          <div class="bar-total">2</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:16px;margin-top:14px;padding-top:12px;border-top:1px solid #F0F0F0;">
+        <div class="legend-row"><div class="legend-dot" style="background:#1A2B5F;"></div>Consultoria</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#8FA3D4;"></div>Functional Professional</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Distribuição</div>
+      <div class="card-title" id="donut-title">Consultoria vs. FP — Fev a Jul (total)</div>
+      <div class="card-desc" id="donut-desc">Todos os atendimentos realizados no período</div>
+      <div class="donut-wrap">
+        <canvas id="donutArea" width="180" height="180" style="display: block; box-sizing: border-box; height: 180px; width: 180px;"></canvas>
+      </div>
+      <div style="display:flex;gap:16px;margin-top:10px;justify-content:center;">
+        <div class="legend-row"><div class="legend-dot" style="background:#1A2B5F;"></div>Consultoria</div>
+        <div class="legend-row"><div class="legend-dot" style="background:#8FA3D4;"></div>Func. Professional</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Row 2: Novos vs Retornos + Tabela -->
+  <div class="grid-2">
+
+    <div class="card">
+      <div class="card-label">Novos vs. Retornos</div>
+      <div class="card-title">Padrão de 1º atendimento e retorno por mês</div>
+      <div class="card-desc">Dado completo para todos os 6 meses</div>
+      <div style="height:200px;">
+        <canvas id="chartRetornos" width="400" height="200" style="display: block; box-sizing: border-box; height: 200px; width: 400px;"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label">Dados Completos</div>
+      <div class="card-title">Resumo mensal — todos os indicadores</div>
+      <div class="card-desc">Linhas do mês selecionado ficam em destaque</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Mês</th>
+            <th>Disp.</th>
+            <th>Realiz.</th>
+            <th>No-show</th>
+            <th>Cons.</th>
+            <th>FP</th>
+            <th>Novos</th>
+            <th>Ret.</th>
+          </tr>
+        </thead>
+        <tbody id="table-body">
+          <tr data-month="0" style=""><td>Fevereiro</td><td>8</td><td>8</td><td><span class="pill pill-green">0</span></td><td>4</td><td>4</td><td>6</td><td>2</td></tr>
+          <tr data-month="1" style=""><td>Março</td><td>8</td><td>8</td><td><span class="pill pill-green">0</span></td><td>3</td><td>5</td><td>5</td><td>2</td></tr>
+          <tr data-month="2" style=""><td>Abril</td><td>7</td><td>3</td><td><span class="pill pill-green">0</span></td><td>2</td><td>1</td><td>2</td><td>1</td></tr>
+          <tr data-month="3" style=""><td>Maio</td><td>7</td><td>7</td><td><span class="pill pill-green">0</span></td><td>2</td><td>5</td><td>6</td><td>2</td></tr>
+          <tr data-month="4" style=""><td>Junho</td><td>7</td><td>5</td><td><span class="pill pill-red">2</span></td><td>2</td><td>3</td><td>3</td><td>2</td></tr>
+          <tr data-month="5" style=""><td>Julho</td><td>5</td><td>2</td><td><span class="pill pill-red">1</span></td><td>1</td><td>1</td><td>2</td><td>3</td></tr>
+          <tr class="tr-total" style=""><td>TOTAL</td><td>42</td><td>31</td><td><span class="pill pill-red">3</span></td><td>14</td><td>18</td><td>24</td><td>12</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Insights (always visible, contextual) -->
+  <div class="card" id="insights-card">
+    <div class="card-label">Análise Crítica</div>
+    <div class="card-title" id="insights-title">Principais observações — visão geral</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px;" id="insights-container">
+        <div class="insight ok"><h4>✓ 0% no-show nos primeiros 4 meses</h4><p>Fev a Mai tiveram taxa zerada. Os no-shows surgem apenas em Jun e Jul, quando o volume também começa a cair.</p></div>
+        <div class="insight"><h4>📉 Consultoria declina ao longo do tempo</h4><p>Começou empatada em Fev (50%) e foi reduzindo — 37% em Mar, 28% em Mai. Agenda de projetos explica o afastamento progressivo.</p></div>
+        <div class="insight"><h4>🔄 Retornos constantes desde o início</h4><p>Desde fevereiro há retornos — taxa estável de 25–33% ao longo do programa. Em julho, retornos superam novos pela primeira vez (60%).</p></div>
+        <div class="insight warn"><h4>⚠ Abril: queda por feriado de 1º de Maio</h4><p>Sessão na semana do feriado reduziu adesão para 3 de 7 slots. Não reflete desengajamento — maio recuperou 100%.</p></div>
+      </div>
+  </div>
+
+</div>
+
+<footer>
+  Wellness Journey · Ativação de Counseling · Fev–Jul 2026 · 31 atendimentos em 6 meses
+</footer>
+
+<script>
+  const DATA = [
+    { label: 'Fevereiro', disp: 8,  agend: 8, realiz: 8, noshow: 0, cons: 4, fp: 4, novos: 6, ret: 2, note: 'Melhor mês: 100% de ocupação e paridade exata entre Consultoria e FP.' },
+    { label: 'Março',     disp: 8,  agend: 8, realiz: 8, noshow: 0, cons: 3, fp: 5, novos: 5, ret: 2, note: '100% de ocupação. FP começa a liderar (62%).' },
+    { label: 'Abril',     disp: 7,  agend: 3, realiz: 3, noshow: 0, cons: 2, fp: 1, novos: 2, ret: 1, note: 'Queda esperada: sessão na semana do feriado de 1º de Maio.' },
+    { label: 'Maio',      disp: 7,  agend: 7, realiz: 7, noshow: 0, cons: 2, fp: 5, novos: 6, ret: 2, note: 'Recuperação total após abril. FP em destaque (71%).' },
+    { label: 'Junho',     disp: 7,  agend: 7, realiz: 5, noshow: 2, cons: 2, fp: 3, novos: 3, ret: 2, note: 'Primeiros no-shows do programa (2). 40% dos atendimentos foram retornos.' },
+    { label: 'Julho',     disp: 5,  agend: 5, realiz: 2, noshow: 1, cons: 1, fp: 1, novos: 2, ret: 3, note: 'Sessão impactada: psicóloga com conjuntivite fez o formato migrar de presencial para online. 2 pessoas remarcaram, 1 no-show. Ainda assim, retornos superam novos pela 1ª vez (60%).' },
+  ];
+
+  const MONTH_INSIGHTS = [
+    [
+      { cls: 'ok',   title: '✓ Melhor ocupação do programa', text: '100% dos slots preenchidos e realizados — sem nenhum no-show. Fevereiro estabeleceu o padrão de referência para os meses seguintes.' },
+      { cls: '',     title: '⚖ Único mês com paridade', text: 'Consultoria e FP com 4 atendimentos cada — a única edição perfeitamente equilibrada entre os dois grupos.' },
+    ],
+    [
+      { cls: 'ok',   title: '✓ 100% de ocupação novamente', text: 'Segundo mês consecutivo com todos os slots preenchidos. Demanda consistente e sem no-shows.' },
+      { cls: '',     title: '📊 FP começa a liderar', text: '5 vs. 3 — FP representa 62% dos atendimentos. Padrão que se consolidará nos meses seguintes.' },
+    ],
+    [
+      { cls: 'warn', title: '⚠ Queda por feriado de 1º de Maio', text: 'Apenas 3 de 7 slots ocupados — mas o contexto explica: sessão na semana do feriado. Não é sinal de desengajamento.' },
+      { cls: '',     title: '🔄 Retorno já presente', text: 'Mesmo com volume baixo, 1 retorno registrado — mostra que o vínculo com o programa já estava se formando desde cedo.' },
+    ],
+    [
+      { cls: 'ok',   title: '✓ Recuperação completa após abril', text: '7 atendimentos realizados — total de volta. O feriado de abril não impactou o engajamento a longo prazo.' },
+      { cls: '',     title: '📈 FP no pico (71%)', text: 'Maio foi o mês com maior concentração de FP. Consultoria cai para apenas 2 atendimentos — reflexo de agenda de projetos.' },
+    ],
+    [
+      { cls: 'warn', title: '⚠ Primeiros no-shows do programa', text: '2 pessoas agendaram e não compareceram. A partir daqui o volume começa a declinar — vale avaliar estratégia de confirmação de presença.' },
+      { cls: '',     title: '🔄 40% de retornos', text: 'Em junho, 2 dos 5 atendimentos foram retornos — sinal de que o programa está criando continuidade real.' },
+    ],
+    [
+      { cls: 'warn', title: '⚠ Mês impactado por imprevisto operacional', text: 'Psicóloga com conjuntivite fez a sessão migrar de presencial para online. 2 pessoas remarcaram e 1 foi no-show — apenas 2 atendimentos realizados. Não reflete desengajamento do programa.' },
+      { cls: 'ok',   title: '✓ Retornos superam novos pela 1ª vez (60%)', text: 'Mesmo com volume reduzido, 3 dos 5 atendimentos previstos eram retornos — sinal forte de que as pessoas estão mantendo o processo de counseling de forma contínua.' },
+    ],
+  ];
+
+  let currentFilter = 'all';
+  let donutChart, retornosChart;
+
+  function setFilter(val) {
+    currentFilter = val;
+    document.querySelectorAll('.filter-btn').forEach((btn, i) => {
+      btn.classList.remove('active');
+    });
+    // find clicked button
+    const btns = document.querySelectorAll('.filter-btn');
+    if (val === 'all') btns[0].classList.add('active');
+    else btns[val + 1].classList.add('active');
+
+    updateAll();
+  }
+
+  function updateAll() {
+    const isAll = currentFilter === 'all';
+    const idx = currentFilter;
+
+    // ── KPIs ──
+    let realiz, disp, agend, noshow, cons, fp;
+    if (isAll) {
+      realiz = DATA.reduce((s,d) => s+d.realiz, 0);
+      disp   = DATA.reduce((s,d) => s+d.disp, 0);
+      agend  = DATA.reduce((s,d) => s+d.agend, 0);
+      noshow = DATA.reduce((s,d) => s+d.noshow, 0);
+      cons   = DATA.reduce((s,d) => s+d.cons, 0);
+      fp     = DATA.reduce((s,d) => s+d.fp, 0);
+    } else {
+      const d = DATA[idx];
+      realiz = d.realiz; disp = d.disp; agend = d.agend;
+      noshow = d.noshow; cons = d.cons; fp = d.fp;
+    }
+
+    document.getElementById('kpi-realiz').textContent = realiz;
+    document.getElementById('kpi-realiz-sub').textContent = `de ${disp} slots disponibilizados`;
+    document.getElementById('kpi-ocup').textContent = Math.round(agend/disp*100) + '%';
+    document.getElementById('kpi-noshow').textContent = noshow;
+    document.getElementById('kpi-noshow-sub').textContent = noshow === 0 ? 'Nenhum no-show' : `${noshow} ausência${noshow > 1 ? 's' : ''} não justificada${noshow > 1 ? 's' : ''}`;
+    document.getElementById('kpi-cons').textContent = cons;
+    document.getElementById('kpi-cons-sub').textContent = Math.round(cons/realiz*100) + '% dos atendimentos';
+    document.getElementById('kpi-fp').textContent = fp;
+    document.getElementById('kpi-fp-sub').textContent = Math.round(fp/realiz*100) + '% dos atendimentos';
+
+    // ── MONTH DETAIL CARD ──
+    const detailCard = document.getElementById('month-detail-card');
+    if (isAll) {
+      detailCard.classList.remove('visible');
+    } else {
+      detailCard.classList.add('visible');
+      const d = DATA[idx];
+      document.getElementById('detail-label').textContent = 'Detalhe — ' + d.label;
+      document.getElementById('detail-title').textContent = d.label + ' 2026';
+      document.getElementById('detail-note').textContent = d.note;
+      document.getElementById('d-disp').textContent = d.disp;
+      document.getElementById('d-agend').textContent = d.agend;
+      document.getElementById('d-realiz').textContent = d.realiz;
+      document.getElementById('d-noshow').textContent = d.noshow;
+      document.getElementById('d-cons').textContent = d.cons;
+      document.getElementById('d-fp').textContent = d.fp;
+      document.getElementById('d-chips').innerHTML =
+        `<span class="chip chip-new">${d.novos} Novos</span>` +
+        `<span class="chip chip-ret">${d.ret} Retorno${d.ret > 1 ? 's' : ''}</span>`;
+    }
+
+    // ── BAR ROWS ──
+    document.querySelectorAll('.bar-row[data-month]').forEach(row => {
+      const m = parseInt(row.getAttribute('data-month'));
+      row.classList.toggle('dimmed', !isAll && m !== idx);
+    });
+
+    // ── TABLE ROWS ──
+    document.querySelectorAll('#table-body tr[data-month]').forEach(row => {
+      const m = parseInt(row.getAttribute('data-month'));
+      const isSelected = !isAll && m === idx;
+      row.style.background = isSelected ? '#EEF1FB' : '';
+      row.style.fontWeight = isSelected ? '700' : '';
+    });
+    // total row
+    const totalRow = document.querySelector('.tr-total');
+    totalRow.style.display = isAll ? '' : 'none';
+
+    // ── DONUT ──
+    donutChart.data.datasets[0].data = [cons, fp];
+    donutChart.options.plugins.title.text = isAll
+      ? 'Todos os meses'
+      : DATA[idx].label;
+    donutChart.update();
+
+    // ── RETORNOS CHART ──
+    const labels = DATA.map(d => d.label.substring(0,3));
+    const novosData = DATA.map(d => d.novos);
+    const retData   = DATA.map(d => d.ret);
+    const bgNovos = DATA.map((_, i) => (!isAll && i !== idx) ? 'rgba(26,43,95,0.15)' : '#1A2B5F');
+    const bgRet   = DATA.map((_, i) => (!isAll && i !== idx) ? 'rgba(143,163,212,0.2)' : '#8FA3D4');
+    retornosChart.data.datasets[0].backgroundColor = bgNovos;
+    retornosChart.data.datasets[1].backgroundColor = bgRet;
+    retornosChart.update();
+
+    // ── INSIGHTS ──
+    const container = document.getElementById('insights-container');
+    const title = document.getElementById('insights-title');
+    if (isAll) {
+      title.textContent = 'Principais observações — visão geral';
+      container.innerHTML = `
+        <div class="insight ok"><h4>✓ 0% no-show nos primeiros 4 meses</h4><p>Fev a Mai tiveram taxa zerada. Os no-shows surgem apenas em Jun e Jul, quando o volume também começa a cair.</p></div>
+        <div class="insight"><h4>📉 Consultoria declina ao longo do tempo</h4><p>Começou empatada em Fev (50%) e foi reduzindo — 37% em Mar, 28% em Mai. Agenda de projetos explica o afastamento progressivo.</p></div>
+        <div class="insight"><h4>🔄 Retornos constantes desde o início</h4><p>Desde fevereiro há retornos — taxa estável de 25–33% ao longo do programa. Em julho, retornos superam novos pela primeira vez (60%).</p></div>
+        <div class="insight warn"><h4>⚠ Abril: queda por feriado de 1º de Maio</h4><p>Sessão na semana do feriado reduziu adesão para 3 de 7 slots. Não reflete desengajamento — maio recuperou 100%.</p></div>
+      `;
+    } else {
+      const ins = MONTH_INSIGHTS[idx];
+      title.textContent = `Observações — ${DATA[idx].label}`;
+      container.innerHTML = ins.map(i =>
+        `<div class="insight ${i.cls}"><h4>${i.title}</h4><p>${i.text}</p></div>`
+      ).join('');
+    }
+
+    // ── DONUT desc ──
+    document.getElementById('donut-title').textContent = isAll
+      ? 'Consultoria vs. FP — Fev a Jul (total)'
+      : `Consultoria vs. FP — ${DATA[idx].label}`;
+    document.getElementById('donut-desc').textContent = isAll
+      ? 'Todos os atendimentos realizados no período'
+      : `${DATA[idx].realiz} atendimentos realizados em ${DATA[idx].label}`;
+  }
+
+  // ── INIT CHARTS ──
+  donutChart = new Chart(document.getElementById('donutArea'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Consultoria', 'Func. Professional'],
+      datasets: [{ data: [15, 19], backgroundColor: ['#1A2B5F', '#8FA3D4'], borderWidth: 0, hoverOffset: 6 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        title: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} (${Math.round(ctx.parsed / (ctx.dataset.data.reduce((a,b)=>a+b,0)) * 100)}%)` } }
+      }
+    }
+  });
+
+  retornosChart = new Chart(document.getElementById('chartRetornos'), {
+    type: 'bar',
+    data: {
+      labels: DATA.map(d => d.label.substring(0,3)),
+      datasets: [
+        { label: 'Novos', data: DATA.map(d => d.novos), backgroundColor: '#1A2B5F', borderRadius: 2 },
+        { label: 'Retornos', data: DATA.map(d => d.ret), backgroundColor: '#8FA3D4', borderRadius: 2 }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'top', labels: { font: { family: 'Arial', size: 11 }, color: '#333', padding: 12 } }
+      },
+      scales: {
+        x: { ticks: { font: { family: 'Arial', size: 11 }, color: '#717171' }, grid: { display: false } },
+        y: { ticks: { font: { family: 'Arial', size: 11 }, color: '#717171', stepSize: 2 }, grid: { color: '#F0F0F0' }, min: 0, max: 8 }
+      }
+    }
+  });
+</script>
+
+
+</body></html>
